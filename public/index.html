@@ -266,6 +266,7 @@ const DEF={skin:'#f4cfb2',hair:'#d8d5ce',hairStyle:'swept',glasses:true,eyes:'#4
 const DEF_INSTR='Snakk norsk bokmål med naturlig østlandsk uttale, som en innfødt nordmann fra Østfold. Varm, rolig og trygg mannsstemme, moderat tempo, ingen engelsk aksent.';
 let token=null;try{token=sessionStorage.getItem('us_token')}catch(e){}
 let staff=false,status={},avatars=[],interviews=[],cur=null,view='gallery',uidN=0;
+let chatHist=[],busy=false,iv=null,ed=null,delArm=0,rec=null,micOn=false,voices=[];
 
 async function api(path,opt={}){
   const h={...(opt.headers||{})};if(token)h.authorization='Bearer '+token;
@@ -384,7 +385,6 @@ function playNext(){const src=queue.shift();if(!src){setTalk(false);return}playe
 function playUrls(urls,rate){stopAll();queue=urls.slice();player.playbackRate=rate||1;setTalk(true);playNext();
   // hent neste avsnitt i forkant så pausene blir korte
   urls.slice(1,3).forEach(u=>fetch(u).catch(()=>{}))}
-let voices=[];
 function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^(nb|no|nn)\b/i.test(v.lang))}catch(e){voices=[]}fillVoiceSel()}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function browserSpeak(texts,a){
@@ -404,7 +404,6 @@ function speakAvatar(a){
 $('#play').addEventListener('click',()=>{if(!cur)return;if(speaking){stopAll();return}speakAvatar(cur)});
 
 /* Spør avataren */
-let chatHist=[],busy=false;
 function bubble(box,cls,t){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;box.append(d);box.scrollTop=box.scrollHeight;return d}
 function avatarContext(a){return `NAVN: ${a.name}\nROLLE: ${a.role}\nINNLEDNING: ${a.intro}\nFORTELLING:\n${a.story}\nHENDELSER:\n${timeToText(a.highlights)}`}
 $('#askF').addEventListener('submit',async e=>{
@@ -421,7 +420,6 @@ $('#askF').addEventListener('submit',async e=>{
 });
 
 /* Intervju */
-let iv=null;
 function fillIvSelect(){
   const s=$('#ivAv');s.innerHTML=avatars.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')+'<option value="__new">+ Ny avatar fra dette intervjuet</option>';
   if(cur)s.value=cur.id;
@@ -467,7 +465,7 @@ $('#ivCancel').addEventListener('click',resetIv);
 function resetIv(){iv=null;$('#ivSetup').hidden=false;$('#ivRun').hidden=true;$('#ivDraft').hidden=true;$('#ivOk').checked=false;$('#ivStart').disabled=true}
 
 /* Tale til tekst (Chrome, Edge og Safari) */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){rec=new SR();rec.lang='nb-NO';rec.continuous=true;rec.interimResults=true;let base='';
   rec.onstart=()=>{micOn=true;base=$('#ivA').value?$('#ivA').value.trimEnd()+' ':'';$('#mic').textContent='■ Stopp opptak';$('#mic').classList.add('on')};
   rec.onend=()=>{micOn=false;$('#mic').textContent='🎙 Snakk';$('#mic').classList.remove('on')};
@@ -518,7 +516,6 @@ $('#dPub').addEventListener('click',async()=>{
 });
 
 /* Rediger */
-let ed=null;
 function swatches(el,key,list){
   el.innerHTML=list.map(c=>`<label><input type="radio" name="sw-${key}" value="${c}"><span style="background:${c}" title="${c}"></span></label>`).join('');
   el.querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{ed.look[key]=r.value;prev()}));
@@ -578,7 +575,6 @@ $('#eSave').addEventListener('click',async()=>{
   const d=readEd();if(!d.name){toast('Gi avataren et navn.');return}delete d.isNew;
   try{await api('avatars',{method:'POST',json:d});await load(d.id);toast('Lagret.')}catch(e){toast('Kunne ikke lagre: '+e.message)}
 });
-let delArm=0;
 $('#eDel').addEventListener('click',async()=>{
   if(!ed||ed.isNew)return;
   if(Date.now()-delArm>4000){delArm=Date.now();$('#eDel').textContent='Trykk igjen for å slette';setTimeout(()=>$('#eDel').textContent='Slett avatar',4000);return}
