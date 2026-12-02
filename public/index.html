@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unge stemmer – avatarer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: varm, tydelig og trygg – en kommunal tjeneste for unge, ikke en reklameside.
+   IDEA: et lite TV-studio: avataren står i en sendeskjerm med navneskilt («lower third»).
+   PICTURE: stor, tegnet avatar i studiorammen som blunker og snakker når den leser opp.
+   COLOUR and TYPE: kobolt som studiofarge, lys is-blå støtte, korall som «på lufta»-lampe; Archivo.
+   LAYOUT: toppband med navigasjon, scene + fortelling side om side, stablet under 860px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7ff,#0b0e22);--card:light-dark(#ffffff,#151a38);--ink:light-dark(#121530,#eef0ff);
+--mute:light-dark(#545a7a,#a9aed0);--line:light-dark(#dfe2f5,#272d55);--blue:#2a3cff;--blue2:light-dark(#e9ecff,#1c2250);
+--coral:#ff5a3c;--stage:light-dark(#dfe3ef,#c9cede)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+.top{background:var(--blue);color:#fff;padding:18px max(5vw,16px) 0}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+.brand h1{font-size:clamp(28px,4vw,42px);font-weight:800}
+.brand p{margin:4px 0 0;opacity:.85}
+.who{font-size:14px;background:rgba(255,255,255,.14);padding:6px 12px;border-radius:99px;display:flex;gap:8px;align-items:center}
+.who i{width:9px;height:9px;border-radius:50%;background:#9aa3ff;display:inline-block}
+.who.staff i{background:var(--coral)}
+nav{display:flex;gap:4px;max-width:1240px;margin:16px auto 0;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;opacity:.8;padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px;white-space:nowrap}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+nav button[hidden]{display:none}
+main{max-width:1240px;margin:auto;padding:28px max(5vw,16px) 64px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:44px;cursor:pointer;font-weight:700}
+.btn.ghost{background:var(--blue2);color:var(--ink)}
+.btn.warn{background:transparent;color:var(--coral);border:2px solid var(--coral)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.tile{cursor:pointer;text-align:left;padding:0;overflow:hidden;color:inherit}
+.tile .face{background:var(--stage);aspect-ratio:1/1}
+.tile .face svg{width:100%;height:100%;display:block}
+.tile div.t{padding:14px 16px}.tile b{display:block;font-size:18px}.tile span{color:var(--mute);font-size:14px}
+.draft{display:inline-block;font-size:13px;background:var(--coral);color:#fff;border-radius:6px;padding:1px 8px;margin-left:6px}
+.av{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+.screen{background:var(--blue);border-radius:22px;padding:14px;position:sticky;top:14px}
+.screen .stage{position:relative;background:var(--stage);border-radius:12px;overflow:hidden;aspect-ratio:400/440}
+.screen svg{width:100%;height:100%;display:block}
+.live{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;padding:4px 10px;border-radius:6px;display:flex;gap:6px;align-items:center}
+.live i{width:8px;height:8px;border-radius:50%;background:#888}
+.talking .live i{background:var(--coral)}
+.plate{position:absolute;left:0;bottom:18px;background:#fff;color:#121530;padding:10px 18px 10px 16px;border-left:8px solid var(--coral);max-width:88%}
+.plate b{display:block;font-size:20px}.plate span{font-size:14px;color:#545a7a}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ctrl .btn{background:#fff;color:var(--blue)}.ctrl .btn.on{background:var(--coral);color:#fff}
+.story h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+.lead{font-size:19px;font-weight:500}
+.story p{max-width:68ch}
+.time{list-style:none;padding:0;margin:8px 0 0;border-left:3px solid var(--blue);}
+.time li{padding:6px 0 10px 18px;position:relative}
+.time li::before{content:"";position:absolute;left:-8px;top:12px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--blue)}
+.time b{display:block;font-size:14px;color:var(--blue)}
+:root[data-theme=dark] .time b{color:#9aa3ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .time b{color:#9aa3ff}}
+.src{font-size:14px;color:var(--mute);margin-top:18px}
+.chat{margin-top:28px}
+.msgs{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:420px;overflow:auto}
+.m{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap}
+.m.q{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--blue2);border-bottom-left-radius:4px}
+.m.sys{align-self:center;font-size:14px;color:var(--mute);background:none}
+.ask{display:flex;gap:8px;flex-wrap:wrap}.ask textarea,.ask input{flex:1 1 240px}
+input[type=text],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;min-height:44px}
+textarea{resize:vertical}
+label.f{display:block;margin:14px 0 4px;font-weight:700;font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:16px 0}.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw label{position:relative}.sw input{position:absolute;opacity:0}
+.sw span{display:block;width:40px;height:40px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.sw input:checked+span{border-color:var(--coral)}.sw input:focus-visible+span{outline:3px solid var(--coral)}
+.prev{background:var(--stage);border-radius:16px;overflow:hidden;max-width:320px}
+.prev svg{display:block;width:100%}
+.note{background:var(--blue2);border-radius:14px;padding:14px 16px;font-size:15px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#121530;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.log{font-size:15px}.log li{margin:6px 0}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}
+.lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 5.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(0)}95.5%{transform:scaleY(1)}}
+.mouth{transform-box:fill-box;transform-origin:50% 20%}
+.talking .mouth{animation:talk .26s infinite alternate ease-in-out}
+@keyframes talk{to{transform:scaleY(.5)}}
+@media(prefers-reduced-motion:reduce){.lid,.talking .mouth{animation:none}}
+@media(max-width:860px){.av,.two{grid-template-columns:minmax(0,1fr)}.screen{position:static;max-width:460px}}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:16px;z-index:9}.modal .card{width:min(420px,100%)}
+.btn.on{background:var(--coral);color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="brand"><h1>Unge stemmer</h1><p>Digitale fortellere fra E4A og Medieparken Ung</p></div>
+    <button class="who" id="who" type="button" style="border:0;color:#fff;cursor:pointer;min-height:40px"><i></i><span id="whoT">Logg inn for ansatte</span></button>
+  </div>
+  <nav aria-label="Hovedmeny">
+    <button data-v="gallery" aria-current="true">Avatarer</button>
+    <button data-v="interview" hidden>Nytt intervju</button>
+    <button data-v="edit" hidden>Rediger avatar</button>
+  </nav>
+</header>
+<main>
+  <section id="v-gallery">
+    <div class="grid" id="tiles"><div class="empty">Henter avatarer …</div></div>
+  </section>
+
+  <section id="v-avatar" hidden>
+    <div class="av">
+      <div>
+        <div class="screen" id="screen">
+          <div class="stage" id="stage"></div>
+          <div class="ctrl">
+            <button class="btn" id="play">▶ Hør historien</button>
+            <button class="btn" id="back">Alle avatarer</button>
+          </div>
+        </div>
+      </div>
+      <article class="story">
+        <h2 id="aName"></h2>
+        <p class="lead" id="aIntro"></p>
+        <div id="aStory"></div>
+        <h3 style="margin-top:26px">Det vi har gjort</h3>
+        <ul class="time" id="aTime"></ul>
+        <p class="src" id="aSrc"></p>
+        <div class="card chat" id="chatBox">
+          <h3>Spør avataren</h3>
+          <p class="hint">Avataren svarer bare ut fra historien over. Spørsmålene lagres ikke og endrer ikke avataren.</p>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <form class="ask" id="askF">
+            <input type="text" id="askI" placeholder="Hva er Medieparken Ung?" maxlength="400" aria-label="Spørsmål">
+            <button class="btn" id="askB">Spør</button>
+          </form>
+          <label class="chk"><input type="checkbox" id="speakAns"> <span>Les svarene høyt</span></label>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="v-interview" hidden>
+    <div id="ivSetup" class="card">
+      <h2>Nytt intervju</h2>
+      <p class="hint">AI-intervjueren stiller ett spørsmål om gangen. Når intervjuet er ferdig lager den et utkast til fortelling som du går gjennom før noe blir publisert.</p>
+      <div class="two">
+        <div>
+          <label class="f" for="ivAv">Hvilken avatar skal fortellingen høre til?</label>
+          <select id="ivAv"></select>
+          <label class="f" for="ivWho">Hvem intervjues?</label>
+          <input type="text" id="ivWho" placeholder="Fornavn eller rolle, f.eks. «deltaker i Feriegaming+»">
+          <label class="f" for="ivMax">Antall spørsmål</label>
+          <select id="ivMax"><option>5</option><option selected>8</option><option>12</option></select>
+        </div>
+        <div>
+          <label class="f" for="ivTopic">Tema og hva intervjuet skal få fram</label>
+          <textarea id="ivTopic" rows="6">Hva E4A og Medieparken Ung har betydd for deg, hva du har vært med på, og hva du drømmer om videre.</textarea>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="ivOk"> <span>Den som intervjues har fått informasjon og samtykket til at svarene kan brukes i en digital fortelling. For deltakere under 18 år er foresatte informert.</span></label>
+      <button class="btn" id="ivStart" disabled>Start intervjuet</button>
+    </div>
+
+    <div id="ivRun" class="card" hidden>
+      <h2 id="ivTitle">Intervju</h2>
+      <div class="msgs" id="ivMsgs" aria-live="polite" style="max-height:none"></div>
+      <form class="ask" id="ivF">
+        <textarea id="ivA" rows="3" placeholder="Skriv eller snakk svaret her …" aria-label="Svar"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn ghost" id="mic" hidden>🎙 Snakk</button>
+          <button class="btn" id="ivSend">Send svar</button>
+        </div>
+      </form>
+      <div class="ctrl"><button class="btn ghost" id="ivEnd">Avslutt og lag fortelling</button><button class="btn warn" id="ivCancel">Avbryt</button></div>
+    </div>
+
+    <div id="ivDraft" class="card" hidden>
+      <h2>Utkast fra intervjuet</h2>
+      <p class="note" id="ivNote">Les gjennom og rett opp. Ingenting vises for publikum før du trykker «Publiser».</p>
+      <label class="f" for="dIntro">Innledning</label><textarea id="dIntro" rows="2"></textarea>
+      <label class="f" for="dStory">Fortelling (tom linje mellom avsnitt)</label><textarea id="dStory" rows="14"></textarea>
+      <label class="f" for="dTime">Hendelser (én per linje: «når | hva»)</label><textarea id="dTime" rows="6"></textarea>
+      <p class="hint" id="dOpen"></p>
+      <div class="ctrl"><button class="btn" id="dPub">Publiser til avataren</button><button class="btn ghost" id="dSave">Lagre som utkast</button><button class="btn warn" id="dDrop">Forkast</button></div>
+    </div>
+  </section>
+
+  <section id="v-edit" hidden>
+    <div class="card">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between">
+        <div style="flex:1 1 260px"><label class="f" for="eSel">Avatar</label><select id="eSel"></select></div>
+        <button class="btn ghost" id="eNew">+ Ny avatar</button>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <div>
+          <label class="f" for="eName">Navn</label><input type="text" id="eName">
+          <label class="f" for="eRole">Rolle</label><input type="text" id="eRole">
+          <label class="f" for="eIntro">Innledning</label><textarea id="eIntro" rows="3"></textarea>
+          <label class="f" for="eStory">Fortelling</label><textarea id="eStory" rows="14"></textarea>
+          <label class="f" for="eTime">Hendelser («når | hva»)</label><textarea id="eTime" rows="7"></textarea>
+          <label class="f" for="eSrc">Kilder (én per linje)</label><textarea id="eSrc" rows="3"></textarea>
+          <label class="chk"><input type="checkbox" id="ePub"> <span>Synlig for publikum</span></label>
+        </div>
+        <div>
+          <div class="prev" id="ePrev"></div>
+          <label class="f">Hud</label><div class="sw" id="swSkin"></div>
+          <label class="f">Hårfarge</label><div class="sw" id="swHair"></div>
+          <label class="f" for="eHs">Frisyre</label><select id="eHs"><option value="swept">Sideskill, bakoverstrøket</option><option value="short">Kort</option><option value="long">Halvlangt</option></select>
+          <label class="f">Øyne</label><div class="sw" id="swEyes"></div>
+          <label class="chk"><input type="checkbox" id="eGl"> <span>Briller</span></label>
+          <label class="f">Genser</label><div class="sw" id="swTop"></div>
+          <label class="f" for="eSh">Skjortekrage</label><select id="eSh"><option value="tartan">Rutete</option><option value="plain">Ensfarget</option><option value="none">Ingen</option></select>
+          <h3 style="margin-top:24px">Stemme</h3>
+          <label class="f" for="eMode">Hvem leser opp?</label>
+          <select id="eMode"><option value="openai">ChatGPT-stemme (OpenAI)</option><option value="recording">Eget lydopptak</option><option value="browser">Nettleserens norske stemme</option></select>
+          <div id="vOpenai">
+            <label class="f" for="eOv">ChatGPT-stemme</label>
+            <select id="eOv"><option value="onyx">Onyx – dyp mannsstemme</option><option value="ash">Ash – mannsstemme</option><option value="echo">Echo – mannsstemme</option><option value="verse">Verse – mannsstemme</option><option value="ballad">Ballad – mannsstemme</option><option value="sage">Sage</option><option value="alloy">Alloy</option><option value="coral">Coral – kvinnestemme</option><option value="nova">Nova – kvinnestemme</option><option value="shimmer">Shimmer – kvinnestemme</option></select>
+            <label class="f" for="eInstr">Instruks til stemmen</label>
+            <textarea id="eInstr" rows="3"></textarea>
+            <p class="hint">Her kan du justere uttale, dialekt, tempo og tone, for eksempel «østlandsk», «litt roligere» eller «smilende».</p>
+          </div>
+          <div id="vRec">
+            <label class="f" for="eFile">Lydopptak av historien (mp3/m4a, maks 5 MB)</label>
+            <input type="file" id="eFile" accept="audio/*">
+            <p class="hint" id="eRecInfo"></p>
+            <button type="button" class="btn warn" id="eRecDel" hidden>Fjern opptaket</button>
+          </div>
+          <div id="vBrowser">
+            <label class="f" for="eVoice">Norsk stemme på denne maskinen</label><select id="eVoice"></select>
+            <p class="hint">Hvilke stemmer som finnes, varierer fra maskin til maskin. Publikum hører sin egen maskins stemme.</p>
+          </div>
+          <label class="f" for="eRate">Tempo</label><select id="eRate"><option value="0.9">Litt roligere</option><option value="1" selected>Normal</option><option value="1.1">Litt raskere</option></select>
+          <div class="ctrl"><button type="button" class="btn ghost" id="eTest">▶ Test stemmen</button></div>
+          <p class="hint">Husk å trykke «Lagre» når du har funnet stemmen.</p>
+          <h3 style="margin-top:24px">Intervjuer for denne avataren</h3>
+          <ul class="log" id="eLog"></ul>
+        </div>
+      </div>
+      <div class="ctrl"><button class="btn" id="eSave">Lagre</button><button class="btn warn" id="eDel">Slett avatar</button></div>
+    </div>
+  </section>
+</main>
+<div class="modal" id="login" hidden><form class="card" id="loginF"><h2>Logg inn for ansatte</h2><p class="hint">Bare autorisert personell kan intervjue og endre avatarene.</p><label class="f" for="pw">Passord</label><input type="password" id="pw" autocomplete="current-password" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px;min-height:44px"><p class="hint" id="loginErr" style="color:var(--coral)"></p><div class="ctrl"><button class="btn">Logg inn</button><button type="button" class="btn ghost" id="loginX">Avbryt</button></div></form></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
+const PAL={skin:['#f4cfb2','#e8b48f','#c98b63','#9a6243','#6b4330'],hair:['#d8d5ce','#e2c27a','#8a5a32','#3b2a20','#16120f'],eyes:['#4f7fb8','#5c8a5a','#7a5332','#3a2a1e'],top:['#161616','#2a3cff','#b3261e','#3d5a40','#8a8f9c']};
+const DEF={skin:'#f4cfb2',hair:'#d8d5ce',hairStyle:'swept',glasses:true,eyes:'#4f7fb8',top:'#161616',shirt:'tartan'};
+const DEF_INSTR='Snakk norsk bokmål med naturlig østlandsk uttale, som en innfødt nordmann fra Østfold. Varm, rolig og trygg mannsstemme, moderat tempo, ingen engelsk aksent.';
+let token=null;try{token=sessionStorage.getItem('us_token')}catch(e){}
+let staff=false,status={},avatars=[],interviews=[],cur=null,view='gallery',uidN=0;
+
+async function api(path,opt={}){
+  const h={...(opt.headers||{})};if(token)h.authorization='Bearer '+token;
+  let body=opt.body;if(opt.json!==undefined){h['content-type']='application/json';body=JSON.stringify(opt.json)}
+  const r=await fetch('/api/'+path,{method:opt.method||'GET',headers:h,body});
+  if(opt.raw&&r.ok)return r;
+  let d=null;try{d=await r.json()}catch(e){}
+  if(r.status===401&&token&&path!=='login'){logout();throw new Error('Innloggingen har gått ut. Logg inn på nytt.')}
+  if(!r.ok)throw new Error((d&&d.error)||'Noe gikk galt ('+r.status+').');
+  return d;
+}
+const ai=(prompt,big)=>api('ai',{method:'POST',json:{prompt,big:!!big}}).then(d=>d.text);
+
+function avatarSVG(lk){
+  const L={...DEF,...(lk||{})},u='a'+(uidN++);
+  const sk=hex(L.skin,DEF.skin),hr=hex(L.hair,DEF.hair),ey=hex(L.eyes,DEF.eyes),tp=hex(L.top,DEF.top);
+  const hairTop={swept:'M118 196 C104 118 150 78 206 78 C266 78 300 120 286 200 C282 170 272 152 258 142 C232 128 196 128 168 136 C146 144 128 164 118 196Z',
+    short:'M124 184 C116 120 158 90 204 90 C252 90 290 120 280 186 C270 152 242 132 202 132 C164 132 136 152 124 184Z',
+    long:'M118 190 C108 120 152 80 204 80 C258 80 300 120 288 190 C274 150 244 130 204 130 C164 130 132 150 118 190Z'}[L.hairStyle]||'';
+  const fringe=L.hairStyle==='swept'?`<path d="M136 160 C164 108 240 96 284 152 C252 126 206 120 172 136 C156 142 144 150 136 160Z" fill="${hr}"/><path d="M128 190 C124 168 128 150 140 140 L146 170Z M272 186 C276 166 274 150 262 140 L256 168Z" fill="${hr}"/><path d="M160 126 C196 106 240 108 268 128 M176 118 C206 104 236 106 258 118 M150 104 C160 98 170 94 182 92" stroke="rgba(0,0,0,.12)" stroke-width="3" fill="none"/>`:'';
+  const back=L.hairStyle==='long'?`<path d="M112 280 C92 150 140 84 204 84 C268 84 316 150 294 280 C282 250 280 210 270 180 L136 180 C126 210 124 250 112 280Z" fill="${hr}"/>`:'';
+  const shirt=L.shirt==='none'?'':`<path d="M162 318 L200 366 L238 318 L240 346 Q200 380 160 346Z" fill="${L.shirt==='tartan'?`url(#t${u})`:'#e3e8f2'}"/><path d="M164 316 L200 360 L184 372 L156 334Z M236 316 L200 360 L216 372 L244 334Z" fill="${L.shirt==='tartan'?`url(#t${u})`:'#eef1f7'}" stroke="rgba(0,0,0,.18)" stroke-width="1.5"/><circle cx="200" cy="372" r="4" fill="#cfe3d8"/>`;
+  const glasses=L.glasses?`<g fill="rgba(255,255,255,.12)" stroke="#a9aeb6" stroke-width="3"><rect x="138" y="166" width="56" height="34" rx="15"/><rect x="206" y="166" width="56" height="34" rx="15"/></g><path d="M194 180 Q200 175 206 180 M138 178 L124 184 M262 178 L276 184" stroke="#a9aeb6" stroke-width="3" fill="none"/>`:'';
+  return `<svg viewBox="0 0 400 440" role="img" aria-label="Tegnet avatar"><defs>
+<pattern id="t${u}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#e6ebe4"/><rect y="5" width="16" height="5" fill="#1f3a2c" opacity=".7"/><rect x="5" width="5" height="16" fill="#1d2a4a" opacity=".55"/><rect y="13" width="16" height="1.3" fill="#c9b84a" opacity=".8"/></pattern>
+<radialGradient id="g${u}" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="440" fill="url(#g${u})"/>${back}
+<path d="M30 440 C40 362 108 328 200 324 C292 328 360 362 370 440Z" fill="${tp}"/>
+<path d="M30 440 C40 362 108 328 200 324 C150 340 110 380 100 440Z" fill="#fff" opacity=".06"/>
+<rect x="172" y="262" width="56" height="74" rx="20" fill="${sk}"/><rect x="172" y="262" width="56" height="40" fill="#000" opacity=".08"/>
+${shirt}
+<path d="M150 326 Q200 352 250 326 L262 338 Q200 372 138 338Z" fill="${tp}"/><path d="M150 326 Q200 352 250 326" stroke="rgba(255,255,255,.12)" stroke-width="3" fill="none"/>
+<ellipse cx="124" cy="200" rx="14" ry="24" fill="${sk}"/><ellipse cx="276" cy="200" rx="14" ry="24" fill="${sk}"/>
+<ellipse cx="200" cy="192" rx="78" ry="98" fill="${sk}"/>
+<path d="M200 94 C150 94 122 140 122 192 C122 250 158 290 200 290 C160 280 134 246 134 192 C134 140 160 104 200 94Z" fill="#000" opacity=".05"/>
+<path d="${hairTop}" fill="${hr}"/>${fringe}
+<path d="M150 158 Q168 150 186 157 M214 157 Q232 150 250 158" stroke="${L.hairStyle==='swept'?'#a8a29a':hr}" stroke-width="5" stroke-linecap="round" fill="none"/>
+<ellipse cx="166" cy="183" rx="13" ry="8" fill="#fff"/><ellipse cx="234" cy="183" rx="13" ry="8" fill="#fff"/>
+<circle cx="167" cy="183" r="6" fill="${ey}"/><circle cx="235" cy="183" r="6" fill="${ey}"/><circle cx="167" cy="183" r="2.6" fill="#111"/><circle cx="235" cy="183" r="2.6" fill="#111"/>
+<circle cx="169" cy="181" r="1.4" fill="#fff"/><circle cx="237" cy="181" r="1.4" fill="#fff"/>
+<ellipse class="lid" cx="166" cy="183" rx="14" ry="9" fill="${sk}"/><ellipse class="lid" cx="234" cy="183" rx="14" ry="9" fill="${sk}"/>
+<path d="M150 196 Q166 202 182 196 M218 196 Q234 202 250 196" stroke="rgba(0,0,0,.12)" stroke-width="2" fill="none"/>
+${glasses}
+<path d="M200 192 Q195 216 190 226 Q200 233 211 226" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M150 228 Q160 252 170 262 M250 228 Q240 252 230 262" stroke="rgba(0,0,0,.08)" stroke-width="3" fill="none"/>
+<g class="mouth"><path d="M162 240 Q200 292 238 240 Q200 252 162 240Z" fill="#7a2e2a"/><path d="M166 242 Q200 254 234 242 L231 251 Q200 262 169 251Z" fill="#fff"/><path d="M180 268 Q200 276 220 268 Q200 282 180 268Z" fill="#c2615a"/></g>
+<path d="M168 128 Q200 122 232 128" stroke="rgba(0,0,0,.06)" stroke-width="2" fill="none"/>
+</svg>`;
+}
+
+
+const toastEl=$('#toast');let tT;
+function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('show'),3600)}
+const paras=s=>String(s||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+const timeToText=a=>(a||[]).map(h=>`${h.when||''} | ${h.text||''}`).join('\n');
+const textToTime=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|');return i<0?{when:'',text:l}:{when:l.slice(0,i).trim(),text:l.slice(i+1).trim()}});
+const newId=()=>'av-'+Date.now().toString(36);
+
+/* Innlogging */
+function setStaff(on){
+  staff=on;$('#who').classList.toggle('staff',on);$('#whoT').textContent=on?'Innlogget · Logg ut':'Logg inn for ansatte';
+  document.querySelectorAll('nav button[data-v=interview],nav button[data-v=edit]').forEach(b=>b.hidden=!on);
+  if(!on&&(view==='interview'||view==='edit'))show('gallery');
+}
+function logout(){token=null;try{sessionStorage.removeItem('us_token')}catch(e){}setStaff(false);interviews=[];load()}
+$('#who').addEventListener('click',()=>{if(staff){logout();toast('Du er logget ut.');return}$('#login').hidden=false;$('#loginErr').textContent='';$('#pw').value='';$('#pw').focus()});
+$('#loginX').addEventListener('click',()=>$('#login').hidden=true);
+$('#loginF').addEventListener('submit',async e=>{
+  e.preventDefault();$('#loginErr').textContent='';
+  try{const d=await api('login',{method:'POST',json:{password:$('#pw').value}});token=d.token;try{sessionStorage.setItem('us_token',token)}catch(e){}
+    $('#login').hidden=true;setStaff(true);await load();toast('Du er logget inn.')}
+  catch(err){$('#loginErr').textContent=err.message}
+});
+
+function show(v){
+  view=v;
+  for(const s of ['gallery','avatar','interview','edit'])$('#v-'+s).hidden=s!==v;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.v===v||(v==='avatar'&&b.dataset.v==='gallery'))));
+  if(v!=='avatar')stopAll();
+  if(v==='edit')fillEditor();
+  if(v==='interview')fillIvSelect();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v==='gallery')location.hash='';show(b.dataset.v)}));
+
+function renderTiles(){
+  const el=$('#tiles');
+  if(!avatars.length){el.innerHTML=`<div class="empty">Ingen avatarer ennå.${staff?' Lag den første under «Rediger avatar».':''}</div>`;return}
+  el.innerHTML=avatars.map(a=>`<button class="card tile" data-id="${esc(a.id)}"><div class="face">${avatarSVG(a.look)}</div><div class="t"><b>${esc(a.name)}${a.published?'':'<span class="draft">Skjult</span>'}</b><span>${esc(a.role)}</span></div></button>`).join('');
+  el.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>{location.hash='avatar-'+b.dataset.id}));
+}
+function openAvatar(id){
+  const a=avatars.find(x=>x.id===id);if(!a){show('gallery');return}
+  const changed=!cur||cur.id!==id;cur=a;
+  $('#stage').innerHTML=avatarSVG(a.look)+`<div class="live"><i></i><span id="liveT">Klar</span></div><div class="plate"><b></b><span></span></div>`;
+  $('#stage .plate b').textContent=a.name||'';$('#stage .plate span').textContent=a.role||'';
+  $('#aName').textContent=a.name||'';$('#aIntro').textContent=a.intro||'';
+  const st=$('#aStory');st.textContent='';paras(a.story).forEach(p=>{const e=document.createElement('p');e.textContent=p;st.append(e)});
+  const tl=$('#aTime');tl.textContent='';(a.highlights||[]).forEach(h=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=h.when||'';li.append(b,document.createTextNode(h.text||''));tl.append(li)});
+  $('#aSrc').textContent=(a.sources&&a.sources.length?'Kilder: '+a.sources.join(' · '):'')+(a.updatedAt?` · Oppdatert ${new Date(a.updatedAt).toLocaleDateString('no-NO')}`:'');
+  if(changed){$('#msgs').textContent='';chatHist=[]}
+  show('avatar');setTalk(false);
+}
+function route(){const m=location.hash.match(/^#avatar-([\w-]+)$/);if(m)openAvatar(m[1]);else if(view==='avatar')show('gallery')}
+window.addEventListener('hashchange',route);
+$('#back').addEventListener('click',()=>{location.hash='';show('gallery')});
+
+/* Stemme: eget opptak, ChatGPT-stemme eller nettleserens stemme */
+const player=new Audio();let queue=[],speaking=false,runId=0;
+function setTalk(on){speaking=on;$('#screen').classList.toggle('talking',on);const p=$('#play');p.textContent=on?'■ Stopp':'▶ Hør historien';p.classList.toggle('on',on);const l=$('#liveT');if(l)l.textContent=on?'Forteller':'Klar'}
+player.addEventListener('play',()=>setTalk(true));
+player.addEventListener('ended',()=>{if(queue.length)playNext();else setTalk(false)});
+player.addEventListener('error',()=>{setTalk(false);toast('Lyden kunne ikke spilles av.')});
+function stopAll(){runId++;queue=[];player.pause();try{speechSynthesis.cancel()}catch(e){}setTalk(false)}
+function playNext(){const src=queue.shift();if(!src){setTalk(false);return}player.src=src;player.play().catch(()=>setTalk(false))}
+function playUrls(urls,rate){stopAll();queue=urls.slice();player.playbackRate=rate||1;setTalk(true);playNext();
+  // hent neste avsnitt i forkant så pausene blir korte
+  urls.slice(1,3).forEach(u=>fetch(u).catch(()=>{}))}
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^(nb|no|nn)\b/i.test(v.lang))}catch(e){voices=[]}fillVoiceSel()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function browserSpeak(texts,a){
+  if(!('speechSynthesis' in window)){toast('Denne nettleseren kan ikke lese opp.');return}
+  stopAll();const my=runId;
+  const chunks=texts.flatMap(t=>String(t).match(/[^.!?]+[.!?]*\s*/g)||[t]).map(x=>x.trim()).filter(Boolean);
+  const v=voices.find(x=>x.name===a.voiceName)||voices[0];
+  chunks.forEach((c,i)=>{const u=new SpeechSynthesisUtterance(c);u.lang=v?v.lang:'nb-NO';if(v)u.voice=v;u.rate=a.rate||1;
+    if(i===0)u.onstart=()=>{if(my===runId)setTalk(true)};if(i===chunks.length-1)u.onend=()=>{if(my===runId)setTalk(false)};speechSynthesis.speak(u)});
+}
+function speakAvatar(a){
+  const mode=a.voiceMode||'openai',parts=[a.intro,...paras(a.story)].filter(Boolean);
+  if(mode==='recording'&&a.recording)return playUrls(['/api/audio/'+a.id+'?v='+a.recording],a.rate);
+  if(mode==='openai'&&status.openai){const v=encodeURIComponent((a.updatedAt||'')+(a.openaiVoice||''));return playUrls(parts.map((_,i)=>`/api/tts/${a.id}/${i}?v=${v}`),a.rate)}
+  browserSpeak(parts,a);
+}
+$('#play').addEventListener('click',()=>{if(!cur)return;if(speaking){stopAll();return}speakAvatar(cur)});
+
+/* Spør avataren */
+let chatHist=[],busy=false;
+function bubble(box,cls,t){const d=document.createElement('div');d.className='m '+cls;d.textContent=t;box.append(d);box.scrollTop=box.scrollHeight;return d}
+function avatarContext(a){return `NAVN: ${a.name}\nROLLE: ${a.role}\nINNLEDNING: ${a.intro}\nFORTELLING:\n${a.story}\nHENDELSER:\n${timeToText(a.highlights)}`}
+$('#askF').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('#askI').value.trim();if(!q||busy||!cur)return;
+  busy=true;$('#askB').disabled=true;$('#askI').value='';
+  bubble($('#msgs'),'q',q);const out=bubble($('#msgs'),'a','…');chatHist.push({role:'user',content:q});
+  const wantVoice=$('#speakAns').checked;
+  try{
+    const d=await api('chat',{method:'POST',json:{avatarId:cur.id,messages:chatHist.slice(-7),speak:wantVoice}});
+    out.textContent=d.text;chatHist.push({role:'assistant',content:d.text});
+    if(wantVoice){if(d.audio)playUrls(['data:audio/mpeg;base64,'+d.audio],cur.rate);else browserSpeak([d.text],cur)}
+  }catch(err){chatHist.pop();out.textContent='Jeg klarte ikke å svare akkurat nå. '+err.message}
+  busy=false;$('#askB').disabled=false;
+});
+
+/* Intervju */
+let iv=null;
+function fillIvSelect(){
+  const s=$('#ivAv');s.innerHTML=avatars.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')+'<option value="__new">+ Ny avatar fra dette intervjuet</option>';
+  if(cur)s.value=cur.id;
+}
+$('#ivOk').addEventListener('change',e=>{$('#ivStart').disabled=!e.target.checked});
+function ivPrompt(){
+  const a=avatars.find(x=>x.id===iv.avatarId);
+  return `Du er en varm, rolig og profesjonell intervjuer i prosjektet «Unge stemmer – digitale fortellinger fra Fredrikstad» (E4A og Medieparken Ung). Svarene brukes til å lage en digital fortelleravatar${a?` («${a.name}», ${a.role})`:''}.
+Den som intervjues: ${iv.who||'ukjent'}.
+TEMA: ${iv.topic}
+REGLER:
+- Still ETT kort spørsmål (maks to setninger) på norsk bokmål. Ingen innledning, ingen oppsummering.
+- Bygg videre på svarene. Be om konkrete eksempler, steder, årstall og hva det betydde for de unge.
+- Ikke spør om helse, diagnoser, økonomi, religion, politikk, familieforhold eller andre sensitive personopplysninger. Nevner personen slikt, gå videre til tema.
+- Svar som handler om noe helt annet enn temaet: led vennlig tilbake.
+- Du har stilt ${iv.qa.length} av ${iv.max} spørsmål. Når alle er stilt, eller temaet er godt dekket, svar kun: [FERDIG]
+${a&&a.story?'\nDETTE VET VI FRA FØR (unngå å spørre om det samme):\n'+a.story.slice(0,3000):''}
+INTERVJUET SÅ LANGT:
+${iv.qa.map((x,i)=>`Spørsmål ${i+1}: ${x.q}\nSvar: ${x.a}`).join('\n')||'(ingen ennå – start med et åpent spørsmål)'}
+
+Skriv kun neste spørsmål.`;
+}
+async function nextQ(){
+  const box=$('#ivMsgs'),out=bubble(box,'a','…');$('#ivSend').disabled=true;
+  try{
+    const q=(await ai(ivPrompt())).trim();
+    if(/\[FERDIG\]/.test(q)||iv.qa.length>=iv.max){out.remove();bubble(box,'sys','Intervjuet er ferdig. Lager utkast …');compose();return}
+    out.textContent=q;iv.pendingQ=q;$('#ivSend').disabled=false;$('#ivA').focus();
+  }catch(e){out.textContent='Fikk ikke kontakt med intervjueren: '+e.message;const b=document.createElement('button');b.className='btn ghost';b.textContent='Prøv igjen';b.onclick=()=>{out.remove();nextQ()};out.append(' ',b)}
+}
+$('#ivStart').addEventListener('click',()=>{
+  iv={id:'iv-'+Date.now().toString(36),avatarId:$('#ivAv').value,who:$('#ivWho').value.trim(),topic:$('#ivTopic').value.trim(),max:+$('#ivMax').value,qa:[],pendingQ:'',startedAt:new Date().toISOString()};
+  $('#ivSetup').hidden=true;$('#ivRun').hidden=false;$('#ivDraft').hidden=true;$('#ivMsgs').textContent='';
+  $('#ivTitle').textContent='Intervju'+(iv.who?' med '+iv.who:'');nextQ();
+});
+$('#ivF').addEventListener('submit',e=>{
+  e.preventDefault();const a=$('#ivA').value.trim();if(!a||!iv||!iv.pendingQ)return;
+  if(micOn)rec.stop();
+  iv.qa.push({q:iv.pendingQ,a});iv.pendingQ='';bubble($('#ivMsgs'),'q',a);$('#ivA').value='';nextQ();
+});
+$('#ivEnd').addEventListener('click',()=>{if(!iv)return;if(!iv.qa.length){toast('Svar på minst ett spørsmål først.');return}compose()});
+$('#ivCancel').addEventListener('click',resetIv);
+function resetIv(){iv=null;$('#ivSetup').hidden=false;$('#ivRun').hidden=true;$('#ivDraft').hidden=true;$('#ivOk').checked=false;$('#ivStart').disabled=true}
+
+/* Tale til tekst (Chrome, Edge og Safari) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
+if(SR){rec=new SR();rec.lang='nb-NO';rec.continuous=true;rec.interimResults=true;let base='';
+  rec.onstart=()=>{micOn=true;base=$('#ivA').value?$('#ivA').value.trimEnd()+' ':'';$('#mic').textContent='■ Stopp opptak';$('#mic').classList.add('on')};
+  rec.onend=()=>{micOn=false;$('#mic').textContent='🎙 Snakk';$('#mic').classList.remove('on')};
+  rec.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}base+=fin;$('#ivA').value=base+tmp};
+  rec.onerror=e=>{if(e.error==='not-allowed')toast('Mikrofonen er ikke tillatt i nettleseren.')};
+  $('#mic').hidden=false;
+  $('#mic').addEventListener('click',()=>{if(micOn)rec.stop();else try{rec.start()}catch(e){}});
+}
+
+async function compose(){
+  $('#ivRun').hidden=true;$('#ivDraft').hidden=false;$('#ivNote').textContent='Lager utkast …';$('#dPub').disabled=true;
+  const a=avatars.find(x=>x.id===iv.avatarId);
+  const p=`Du skriver tekst til en digital fortelleravatar i prosjektet «Unge stemmer» (E4A og Medieparken Ung, Fredrikstad). Publikum er unge, familier, samarbeidspartnere og politikere.
+${a?`Avataren heter «${a.name}» (${a.role}). Den har denne fortellingen fra før:\n${avatarContext(a)}\n`:'Avataren er ny.'}
+Nytt intervju med: ${iv.who||'ukjent'}. Tema: ${iv.topic}
+INTERVJU:
+${iv.qa.map(x=>`Spørsmål: ${x.q}\nSvar: ${x.a}`).join('\n')}
+
+OPPGAVE: Lag en oppdatert, samlet fortelling som fletter det nye inn i det som finnes fra før.
+- Skriv i første person som avataren, norsk bokmål, varmt og saklig, uten ordspill eller overdrivelser.
+- Bruk bare fakta som står i eksisterende fortelling eller i intervjuet. Ikke finn opp tall, navn, datoer eller resultater.
+- Ta IKKE med helseopplysninger, økonomi, fulle navn på mindreårige, adresser eller annet personlig og sensitivt. Ta ikke med innhold som ikke handler om temaet.
+- Behold eksisterende hendelser og legg til nye.
+Svar KUN med gyldig JSON, uten annen tekst: {"intro":"1–2 setninger","story":"4–8 avsnitt skilt med tom linje (\\n\\n)","highlights":[{"when":"kort tid, f.eks. 2025","text":"én setning"}],"name":"forslag til navn hvis avataren er ny, ellers tom","role":"forslag til rolle hvis ny, ellers tom","left_out":"kort: hva du utelot og hvorfor, eller tom"}`;
+  try{
+    const t=await ai(p,true);const m=t.match(/\{[\s\S]*\}/);const r=JSON.parse(m?m[0]:t);
+    iv.draft=r;
+    $('#dIntro').value=r.intro||'';$('#dStory').value=r.story||'';$('#dTime').value=timeToText(r.highlights);
+    $('#dOpen').textContent=r.left_out?'Utelatt: '+r.left_out:'';
+    $('#ivNote').textContent='Les gjennom og rett opp. Ingenting vises for publikum før du trykker «Publiser».';$('#dPub').disabled=false;
+    saveInterview('utkast');
+  }catch(e){$('#ivNote').textContent='Klarte ikke å lage utkast. ';const b=document.createElement('button');b.className='btn';b.textContent='Prøv igjen';b.onclick=()=>compose();$('#ivNote').append(b)}
+}
+async function saveInterview(status){
+  if(!iv)return;
+  try{await api('interviews',{method:'POST',json:{id:iv.id,avatarId:iv.avatarId,who:iv.who,topic:iv.topic,qa:iv.qa,status,startedAt:iv.startedAt,consent:true,draft:{intro:$('#dIntro').value,story:$('#dStory').value,highlights:textToTime($('#dTime').value)}}})}catch(e){toast('Kunne ikke lagre intervjuet: '+e.message)}
+}
+$('#dSave').addEventListener('click',async()=>{await saveInterview('utkast');toast('Utkast lagret.')});
+$('#dDrop').addEventListener('click',async()=>{if(iv)try{await api('interviews/'+iv.id,{method:'DELETE'})}catch(e){}resetIv();toast('Utkast forkastet.')});
+$('#dPub').addEventListener('click',async()=>{
+  if(!iv)return;$('#dPub').disabled=true;
+  let id=iv.avatarId,old=avatars.find(x=>x.id===id);
+  if(id==='__new'||!old){id=newId();old={name:(iv.draft&&iv.draft.name)||iv.who||'Ny avatar',role:(iv.draft&&iv.draft.role)||'Forteller',look:{...DEF,glasses:false,hairStyle:'short',hair:'#3b2a20'},published:false,sources:[]}}
+  const src=[...(old.sources||[]),'Intervju'+(iv.who?' med '+iv.who:'')+' '+new Date().toLocaleDateString('no-NO')];
+  const doc={...old,id,intro:$('#dIntro').value.trim(),story:$('#dStory').value.trim(),highlights:textToTime($('#dTime').value),sources:src.slice(-8)};
+  try{await api('avatars',{method:'POST',json:doc});iv.avatarId=id;await saveInterview('publisert');toast('Fortellingen er publisert.');resetIv();await load();location.hash='avatar-'+id}
+  catch(e){toast('Kunne ikke publisere: '+e.message);$('#dPub').disabled=false}
+});
+
+/* Rediger */
+let ed=null;
+function swatches(el,key,list){
+  el.innerHTML=list.map(c=>`<label><input type="radio" name="sw-${key}" value="${c}"><span style="background:${c}" title="${c}"></span></label>`).join('');
+  el.querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>{ed.look[key]=r.value;prev()}));
+}
+function setSw(key,val){document.querySelectorAll(`input[name=sw-${key}]`).forEach(r=>r.checked=r.value===val)}
+function prev(){$('#ePrev').innerHTML=avatarSVG(ed.look)}
+function fillVoiceSel(){const s=$('#eVoice');if(!s)return;s.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option value="">Ingen norsk stemme på denne maskinen</option>';if(ed&&ed.voiceName)s.value=ed.voiceName}
+function modeUI(){const m=$('#eMode').value;$('#vOpenai').hidden=m!=='openai';$('#vRec').hidden=m!=='recording';$('#vBrowser').hidden=m!=='browser';
+  if(m==='openai'&&!status.openai)$('#vOpenai').querySelector('.hint').textContent='OPENAI_API_KEY er ikke lagt inn i Netlify ennå, så nettleserens stemme brukes inntil videre.';}
+function blank(){return{id:newId(),name:'Ny avatar',role:'',intro:'',story:'',highlights:[],sources:[],look:{...DEF},voiceMode:'openai',openaiVoice:'onyx',voiceInstructions:DEF_INSTR,rate:1,published:false,isNew:true}}
+function fillEditor(id){
+  const s=$('#eSel');s.innerHTML=avatars.map(a=>`<option value="${esc(a.id)}">${esc(a.name)}${a.published?'':' (skjult)'}</option>`).join('')||'<option value="">Ingen avatarer</option>';
+  const a=avatars.find(x=>x.id===(id||(ed&&ed.id)||(cur&&cur.id)))||avatars[0];
+  ed=a?JSON.parse(JSON.stringify(a)):blank();ed.look={...DEF,...(ed.look||{})};if(a)s.value=a.id;loadEd();
+}
+function loadEd(){
+  $('#eName').value=ed.name||'';$('#eRole').value=ed.role||'';$('#eIntro').value=ed.intro||'';$('#eStory').value=ed.story||'';
+  $('#eTime').value=timeToText(ed.highlights);$('#eSrc').value=(ed.sources||[]).join('\n');$('#ePub').checked=!!ed.published;
+  for(const k of ['skin','hair','eyes','top'])setSw(k,ed.look[k]);$('#eHs').value=ed.look.hairStyle;$('#eGl').checked=!!ed.look.glasses;$('#eSh').value=ed.look.shirt;
+  $('#eMode').value=ed.voiceMode||'openai';$('#eOv').value=ed.openaiVoice||'onyx';$('#eInstr').value=ed.voiceInstructions||DEF_INSTR;$('#eRate').value=String(ed.rate||1);
+  $('#eRecInfo').textContent=ed.recording?'Opptak lastet opp '+new Date(ed.recording).toLocaleString('no-NO')+'.':'Ingen opptak ennå.';$('#eRecDel').hidden=!ed.recording;
+  fillVoiceSel();modeUI();prev();renderLog();
+}
+function renderLog(){
+  if(!ed)return;const log=$('#eLog'),list=interviews.filter(x=>x.avatarId===ed.id).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+  log.textContent='';if(!list.length){log.innerHTML='<li class="hint">Ingen intervjuer ennå.</li>';return}
+  list.forEach(x=>{const li=document.createElement('li');li.textContent=`${new Date(x.updatedAt||x.startedAt).toLocaleDateString('no-NO')} – ${x.who||'ukjent'} – ${(x.qa||[]).length} svar – ${x.status}`;log.append(li)});
+}
+function readEd(){return{...ed,name:$('#eName').value.trim(),role:$('#eRole').value.trim(),intro:$('#eIntro').value.trim(),story:$('#eStory').value.trim(),highlights:textToTime($('#eTime').value),sources:$('#eSrc').value.split('\n').map(s=>s.trim()).filter(Boolean),published:$('#ePub').checked,voiceMode:$('#eMode').value,openaiVoice:$('#eOv').value,voiceInstructions:$('#eInstr').value.trim()||DEF_INSTR,voiceName:$('#eVoice').value,rate:+$('#eRate').value}}
+$('#eSel').addEventListener('change',e=>fillEditor(e.target.value));
+$('#eNew').addEventListener('click',()=>{ed=blank();loadEd();$('#eName').focus()});
+$('#eHs').addEventListener('change',e=>{ed.look.hairStyle=e.target.value;prev()});
+$('#eGl').addEventListener('change',e=>{ed.look.glasses=e.target.checked;prev()});
+$('#eSh').addEventListener('change',e=>{ed.look.shirt=e.target.value;prev()});
+$('#eMode').addEventListener('change',modeUI);
+$('#eTest').addEventListener('click',async()=>{
+  const d=readEd(),line='Hei! Jeg er '+(d.name||'avataren')+'. Velkommen til Esportens Hus i Fredrikstad, der alle kan være med.';
+  if(speaking){stopAll();return}
+  if(d.voiceMode==='recording'){if(ed.recording)playUrls(['/api/audio/'+ed.id+'?v='+ed.recording],d.rate);else toast('Last opp et opptak først.');return}
+  if(d.voiceMode==='openai'&&status.openai){
+    $('#eTest').disabled=true;
+    try{const r=await api('tts-test',{method:'POST',json:{text:line,voice:d.openaiVoice,instructions:d.voiceInstructions},raw:true});const b=await r.blob();playUrls([URL.createObjectURL(b)],d.rate)}
+    catch(e){toast(e.message)}$('#eTest').disabled=false;return}
+  browserSpeak([line],d);
+});
+$('#eFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;if(f.size>5.5e6){toast('Filen er for stor (maks 5 MB).');return}
+  if(ed.isNew){toast('Lagre avataren først, så laster du opp opptaket.');e.target.value='';return}
+  $('#eRecInfo').textContent='Laster opp …';
+  try{const d=await api('audio/'+ed.id,{method:'PUT',body:f,headers:{'content-type':f.type||'audio/mpeg'}});ed.recording=d.v;$('#eMode').value='recording';modeUI();
+    await api('avatars',{method:'POST',json:readEd()});await load(ed.id);toast('Opptaket er lastet opp og valgt som stemme.')}
+  catch(err){toast(err.message);$('#eRecInfo').textContent='Opplasting feilet.'}
+  e.target.value='';
+});
+$('#eRecDel').addEventListener('click',async()=>{try{await api('audio/'+ed.id,{method:'DELETE'});ed.recording=null;if($('#eMode').value==='recording')$('#eMode').value='openai';await api('avatars',{method:'POST',json:readEd()});await load(ed.id);toast('Opptaket er fjernet.')}catch(e){toast(e.message)}});
+$('#eSave').addEventListener('click',async()=>{
+  const d=readEd();if(!d.name){toast('Gi avataren et navn.');return}delete d.isNew;
+  try{await api('avatars',{method:'POST',json:d});await load(d.id);toast('Lagret.')}catch(e){toast('Kunne ikke lagre: '+e.message)}
+});
+let delArm=0;
+$('#eDel').addEventListener('click',async()=>{
+  if(!ed||ed.isNew)return;
+  if(Date.now()-delArm>4000){delArm=Date.now();$('#eDel').textContent='Trykk igjen for å slette';setTimeout(()=>$('#eDel').textContent='Slett avatar',4000);return}
+  try{await api('avatars/'+ed.id,{method:'DELETE'});ed=null;toast('Avataren er slettet.');await load()}catch(e){toast(e.message)}
+});
+swatches($('#swSkin'),'skin',PAL.skin);swatches($('#swHair'),'hair',PAL.hair);swatches($('#swEyes'),'eyes',PAL.eyes);swatches($('#swTop'),'top',PAL.top);
+
+/* Oppstart */
+async function load(editId){
+  try{
+    avatars=(await api('avatars')).sort((a,b)=>(a.name||'').localeCompare(b.name||'','no'));
+    if(staff)interviews=await api('interviews').catch(()=>[]);
+    renderTiles();
+    if(cur)cur=avatars.find(a=>a.id===cur.id)||null;
+    if(view==='edit')fillEditor(editId);else route();
+  }catch(e){$('#tiles').innerHTML='';const d=document.createElement('div');d.className='empty';d.textContent='Avatarene kunne ikke hentes: '+e.message;$('#tiles').append(d)}
+}
+(async()=>{
+  try{status=await api('status')}catch(e){status={}}
+  if(token&&!status.staff){token=null;try{sessionStorage.removeItem('us_token')}catch(e){}}
+  setStaff(!!(token&&status.staff));
+  if(status.password===false)toast('Oppsett mangler: legg inn ADMIN_PASSWORD i Netlify.');
+  await load();
+})();
+}
+</script>
+</body>
+</html>
